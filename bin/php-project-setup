@@ -1,0 +1,81 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Rhordeiev\PhpProjectSetup\ProjectInitializer;
+
+$autoloadCandidates = [
+    __DIR__.'/../vendor/autoload.php',
+    __DIR__.'/../../../autoload.php',
+];
+
+foreach ($autoloadCandidates as $candidate) {
+    if (is_file($candidate)) {
+        require $candidate;
+        break;
+    }
+}
+
+$argvList = array_slice($argv, 1);
+$command = $argvList[0] ?? null;
+
+if ($command !== null && $command !== 'init' && ! str_starts_with($command, '--')) {
+    fwrite(STDERR, "Unknown command: {$command}. Use: php-project-setup init\n");
+    exit(1);
+}
+
+$args = $command === 'init' ? array_slice($argvList, 1) : $argvList;
+$dir = getcwd() ?: '.';
+$laravelFlag = null;
+$existingFlag = null;
+$force = false;
+
+for ($index = 0; $index < count($args); $index++) {
+    $arg = $args[$index];
+
+    if ($arg === '--dir' && isset($args[$index + 1])) {
+        $dir = $args[$index + 1];
+        $index++;
+        continue;
+    }
+
+    if ($arg === '--laravel') {
+        $laravelFlag = true;
+        continue;
+    }
+
+    if ($arg === '--no-laravel') {
+        $laravelFlag = false;
+        continue;
+    }
+
+    if ($arg === '--existing') {
+        $existingFlag = true;
+        continue;
+    }
+
+    if ($arg === '--force') {
+        $force = true;
+    }
+}
+
+$initializer = new ProjectInitializer(dirname(__DIR__));
+$result = $initializer->init(
+    dir: $dir,
+    laravelFlag: $laravelFlag,
+    existingFlag: $existingFlag,
+    force: $force,
+);
+
+echo sprintf(
+    "php-project-setup init complete: pint=%s phpstan=%s scriptsUpdated=%s baselined=%s\n",
+    $result->pint,
+    $result->phpstan,
+    $result->scriptsUpdated ? 'true' : 'false',
+    $result->baselined ? 'true' : 'false',
+);
+
+if ($result->needsLarastan) {
+    echo "Install Larastan for Laravel support: composer require --dev larastan/larastan\n";
+}

@@ -1,0 +1,41 @@
+{
+    "name": "rhordeiev/php-project-setup",
+    "description": "Shared Pint and PHPStan level 9 strict setup for PHP and Laravel projects.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "laravel/pint": "^1.20",
+        "phpstan/phpstan": "^2.1",
+        "phpstan/phpstan-strict-rules": "^2.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.5 || ^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Rhordeiev\\PhpProjectSetup\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Rhordeiev\\PhpProjectSetup\\Tests\\": "tests/"
+        }
+    },
+    "bin": [
+        "bin/php-project-setup"
+    ],
+    "scripts": {
+        "check:style": "pint --test",
+        "fix:style": "pint",
+        "check:types": "phpstan analyse -c phpstan-self.neon --no-progress --memory-limit=512M",
+        "test": "phpunit",
+        "check": [
+            "@check:style",
+            "@check:types",
+            "@test"
+        ]
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
